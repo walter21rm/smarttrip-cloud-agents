@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smarttrip.local/schemas/plan_request.schema.json",
+  "title": "PlanRequest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["destination", "days", "max_budget_usd", "travel_style", "travelers"],
+  "properties": {
+    "destination": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 120,
+      "description": "Ciudad o destino del viaje."
+    },
+    "days": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 21,
+      "description": "Duración del viaje en días."
+    },
+    "max_budget_usd": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000000,
+      "description": "Presupuesto máximo del grupo, en dólares."
+    },
+    "travel_style": {
+      "type": "string",
+      "enum": ["economico", "equilibrado", "confort"]
+    },
+    "travelers": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 12
+    },
+    "simulate_api_failure": {
+      "type": "boolean",
+      "description": "Si es true, las APIs externas se consideran caídas y se usa el fallback."
+    }
+  }
+}

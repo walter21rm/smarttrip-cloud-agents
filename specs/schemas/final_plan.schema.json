@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smarttrip.local/schemas/final_plan.schema.json",
+  "title": "FinalPlan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "plan_id",
+    "status",
+    "request",
+    "itinerary",
+    "cost_summary",
+    "trace",
+    "adjustments",
+    "fallback_used",
+    "rejection_reason"
+  ],
+  "properties": {
+    "plan_id": { "type": "string", "minLength": 8 },
+    "status": { "type": "string", "enum": ["approved", "rejected"] },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["destination", "days", "max_budget_usd", "travel_style", "travelers"],
+      "properties": {
+        "destination": { "type": "string", "minLength": 2 },
+        "days": { "type": "integer", "minimum": 1 },
+        "max_budget_usd": { "type": "number", "minimum": 0 },
+        "travel_style": {
+          "type": "string",
+          "enum": ["economico", "equilibrado", "confort"]
+        },
+        "travelers": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "itinerary": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/dayPlan" }
+    },
+    "cost_summary": { "$ref": "#/$defs/costSummary" },
+    "trace": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/traceStep" }
+    },
+    "adjustments": { "type": "integer", "minimum": 0, "maximum": 2 },
+    "fallback_used": { "type": "boolean" },
+    "rejection_reason": { "type": ["string", "null"] }
+  },
+  "$defs": {
+    "activity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["day", "name", "category", "indoor", "estimated_cost_usd"],
+      "properties": {
+        "day": { "type": "integer", "minimum": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "category": {
+          "type": "string",
+          "enum": ["cultura", "naturaleza", "gastronomia", "ocio"]
+        },
+        "indoor": { "type": "boolean" },
+        "estimated_cost_usd": { "type": "number", "minimum": 0 }
+      }
+    },
+    "dayPlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["day", "weather", "activities", "costs"],
+      "properties": {
+        "day": { "type": "integer", "minimum": 1 },
+        "weather": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["condition", "temp_c", "precipitation_probability"],
+          "properties": {
+            "condition": {
+              "type": "string",
+              "enum": ["clear", "clouds", "rain", "storm", "snow"]
+            },
+            "temp_c": { "type": "number" },
+            "precipitation_probability": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        },
+        "activities": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/activity" }
+        },
+        "costs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["lodging", "food", "local_transport", "activities", "subtotal"],
+          "properties": {
+            "lodging": { "type": "number", "minimum": 0 },
+            "food": { "type": "number", "minimum": 0 },
+            "local_transport": { "type": "number", "minimum": 0 },
+            "activities": { "type": "number", "minimum": 0 },
+            "subtotal": { "type": "number", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "costSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["currency", "total_cost", "max_budget_usd", "within_budget", "breakdown"],
+      "properties": {
+        "currency": { "const": "USD" },
+        "total_cost": { "type": "number", "minimum": 0 },
+        "max_budget_usd": { "type": "number", "minimum": 0 },
+        "within_budget": { "type": "boolean" },
+        "breakdown": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["lodging", "food", "local_transport", "activities"],
+          "properties": {
+            "lodging": { "type": "number", "minimum": 0 },
+            "food": { "type": "number", "minimum": 0 },
+            "local_transport": { "type": "number", "minimum": 0 },
+            "activities": { "type": "number", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "traceStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agent_id", "step", "latency_ms", "iteration", "validations"],
+      "properties": {
+        "agent_id": {
+          "type": "string",
+          "enum": ["orchestrator", "weather-routes-agent", "budget-agent"]
+        },
+        "step": { "type": "string", "minLength": 1 },
+        "latency_ms": { "type": "integer", "minimum": 0 },
+        "iteration": { "type": "integer", "minimum": 0 },
+        "validations": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "status": { "const": "approved" } },
+        "required": ["status"]
+      },
+      "then": {
+        "properties": {
+          "cost_summary": {
+            "properties": { "within_budget": { "const": true } },
+            "required": ["within_budget"]
+          },
+          "rejection_reason": { "type": "null" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "status": { "const": "rejected" } },
+        "required": ["status"]
+      },
+      "then": {
+        "properties": {
+          "cost_summary": {
+            "properties": { "within_budget": { "const": false } },
+            "required": ["within_budget"]
+          },
+          "rejection_reason": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  ]
+}

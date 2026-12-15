@@ -1,0 +1,67 @@
+{
+  "cases": [
+    {
+      "id": "mochilero-ajustado",
+      "description": "Viaje mochilero con presupuesto muy ajustado",
+      "expect": "approved",
+      "request": {
+        "destination": "Cusco",
+        "days": 5,
+        "max_budget_usd": 290,
+        "travel_style": "economico",
+        "travelers": 1
+      }
+    },
+    {
+      "id": "familia-estandar",
+      "description": "Viaje familiar estándar",
+      "expect": "approved",
+      "request": {
+        "destination": "Barcelona",
+        "days": 4,
+        "max_budget_usd": 2500,
+        "travel_style": "equilibrado",
+        "travelers": 4
+      }
+    },
+    {
+      "id": "clima-lluvioso",
+      "description": "Destino con clima lluvioso y fallo simulado de APIs externas",
+      "expect": "approved",
+      "expect_indoor_majority": true,
+      "expect_fallback": true,
+      "request": {
+        "destination": "London",
+        "days": 3,
+        "max_budget_usd": 1800,
+        "travel_style": "equilibrado",
+        "travelers": 2,
+        "simulate_api_failure": true
+      }
+    },
+    {
+      "id": "presupuesto-imposible",
+      "description": "Presupuesto imposible para probar el rechazo",
+      "expect": "rejected",
+      "request": {
+        "destination": "Tokyo",
+        "days": 7,
+        "max_budget_usd": 10,
+        "travel_style": "confort",
+        "travelers": 4
+      }
+    },
+    {
+      "id": "estres-esquema",
+      "description": "Prueba de estrés de esquema",
+      "expect": "validation_error",
+      "request": {
+        "destination": "X",
+        "days": 0,
+        "max_budget_usd": -5,
+        "travel_style": "lujo",
+        "travelers": 0
+      }
+    }
+  ]
+}

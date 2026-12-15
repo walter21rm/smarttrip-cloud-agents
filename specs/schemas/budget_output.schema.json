@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smarttrip.local/schemas/budget_output.schema.json",
+  "title": "BudgetOutput",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "agent_id",
+    "currency",
+    "total_cost",
+    "max_budget_usd",
+    "within_budget",
+    "minimum_cost",
+    "breakdown",
+    "daily",
+    "activities",
+    "cut_suggestions",
+    "iteration"
+  ],
+  "properties": {
+    "agent_id": { "const": "budget-agent" },
+    "currency": { "const": "USD" },
+    "total_cost": { "type": "number", "minimum": 0 },
+    "max_budget_usd": { "type": "number", "minimum": 0 },
+    "within_budget": { "type": "boolean" },
+    "minimum_cost": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Costo fijo de alojamiento, comida y transporte, sin actividades de pago."
+    },
+    "breakdown": { "$ref": "#/$defs/breakdown" },
+    "daily": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/dailyCost" }
+    },
+    "activities": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/activity" }
+    },
+    "cut_suggestions": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "iteration": { "type": "integer", "minimum": 0, "maximum": 2 }
+  },
+  "$defs": {
+    "breakdown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lodging", "food", "local_transport", "activities"],
+      "properties": {
+        "lodging": { "type": "number", "minimum": 0 },
+        "food": { "type": "number", "minimum": 0 },
+        "local_transport": { "type": "number", "minimum": 0 },
+        "activities": { "type": "number", "minimum": 0 }
+      }
+    },
+    "dailyCost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["day", "lodging", "food", "local_transport", "activities", "subtotal"],
+      "properties": {
+        "day": { "type": "integer", "minimum": 1 },
+        "lodging": { "type": "number", "minimum": 0 },
+        "food": { "type": "number", "minimum": 0 },
+        "local_transport": { "type": "number", "minimum": 0 },
+        "activities": { "type": "number", "minimum": 0 },
+        "subtotal": { "type": "number", "minimum": 0 }
+      }
+    },
+    "activity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["day", "name", "category", "indoor", "estimated_cost_usd"],
+      "properties": {
+        "day": { "type": "integer", "minimum": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "category": {
+          "type": "string",
+          "enum": ["cultura", "naturaleza", "gastronomia", "ocio"]
+        },
+        "indoor": { "type": "boolean" },
+        "estimated_cost_usd": { "type": "number", "minimum": 0 }
+      }
+    }
+  }
+}

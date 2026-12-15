@@ -1,0 +1,9 @@
+.venv
+**/node_modules
+**/dist
+**/__pycache__
+**/*.pyc
+.git
+harness/harness_report.json
+k8s/secrets.local.yaml
+.env

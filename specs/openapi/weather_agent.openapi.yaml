@@ -1,0 +1,48 @@
+openapi: 3.1.0
+info:
+  title: SmartTrip Weather Routes Agent API
+  version: 1.0.0
+  summary: Pronóstico y actividades candidatas según el clima.
+servers:
+  - url: http://weather-routes-agent:8001
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Estado del agente de clima y rutas.
+      responses:
+        "200":
+          description: El servicio está disponible.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [status, service]
+                properties:
+                  status:
+                    const: ok
+                  service:
+                    const: weather-routes-agent
+                  redis:
+                    type: string
+                    enum: [up, down]
+  /v1/plan:
+    post:
+      operationId: buildWeatherPlan
+      summary: Devuelve pronóstico y actividades candidatas.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/plan_request.schema.json
+      responses:
+        "200":
+          description: Salida validada contra weather_routes_output.schema.json.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/weather_routes_output.schema.json
+        "422":
+          description: La solicitud no cumple el esquema de entrada.

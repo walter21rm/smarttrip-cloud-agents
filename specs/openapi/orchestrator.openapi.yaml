@@ -1,0 +1,72 @@
+openapi: 3.1.0
+info:
+  title: SmartTrip Orchestrator API
+  version: 1.0.0
+  summary: API pública para generar un itinerario con presupuesto.
+servers:
+  - url: http://orchestrator-service:8000
+paths:
+  /api/v1/health:
+    get:
+      operationId: getHealth
+      summary: Estado del orquestador.
+      responses:
+        "200":
+          description: El servicio está disponible.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [status, service]
+                properties:
+                  status:
+                    type: string
+                    const: ok
+                  service:
+                    type: string
+                    const: orchestrator
+                  redis:
+                    type: string
+                    enum: [up, down]
+  /api/v1/plan:
+    post:
+      operationId: createPlan
+      summary: Genera un plan de viaje o lo rechaza si el presupuesto es imposible.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/plan_request.schema.json
+      responses:
+        "200":
+          description: Plan final validado contra final_plan.schema.json.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/final_plan.schema.json
+        "422":
+          description: La solicitud no cumple plan_request.schema.json.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
+        "502":
+          description: Un agente dependiente no respondió tras los reintentos.
+components:
+  schemas:
+    ValidationError:
+      type: object
+      additionalProperties: false
+      required: [detail]
+      properties:
+        detail:
+          type: object
+          additionalProperties: false
+          required: [errors]
+          properties:
+            errors:
+              type: array
+              items:
+                type: string

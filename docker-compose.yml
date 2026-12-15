@@ -1,0 +1,113 @@
+name: smarttrip-cloud-agents
+
+services:
+  redis:
+    image: redis:7.4.2-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  weather-routes-agent:
+    build:
+      context: .
+      dockerfile: services/weather-routes-agent/Dockerfile
+    image: smarttrip/weather-routes-agent:1.0.0
+    restart: unless-stopped
+    environment:
+      SPECS_DIR: /specs
+      REDIS_URL: redis://redis:6379/0
+      LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
+      LLM_MODEL: ${LLM_MODEL:-gemini-2.0-flash}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      OPENWEATHER_API_KEY: ${OPENWEATHER_API_KEY:-}
+      GEOAPIFY_API_KEY: ${GEOAPIFY_API_KEY:-}
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+
+  budget-agent:
+    build:
+      context: .
+      dockerfile: services/budget-agent/Dockerfile
+    image: smarttrip/budget-agent:1.0.0
+    restart: unless-stopped
+    environment:
+      SPECS_DIR: /specs
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  orchestrator-service:
+    build:
+      context: .
+      dockerfile: services/orchestrator/Dockerfile
+    image: smarttrip/orchestrator:1.0.0
+    restart: unless-stopped
+    environment:
+      SPECS_DIR: /specs
+      REDIS_URL: redis://redis:6379/0
+      WEATHER_AGENT_URL: http://weather-routes-agent:8001
+      BUDGET_AGENT_URL: http://budget-agent:8002
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+      weather-routes-agent:
+        condition: service_healthy
+      budget-agent:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  frontend:
+    build:
+      context: .
+      dockerfile: services/frontend/Dockerfile
+    image: smarttrip/frontend:1.0.0
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      orchestrator-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  harness:
+    profiles: ["harness"]
+    build:
+      context: .
+      dockerfile: harness/Dockerfile
+    image: smarttrip/harness:1.0.0
+    environment:
+      SPECS_DIR: /specs
+      ORCHESTRATOR_URL: http://orchestrator-service:8000
+    depends_on:
+      orchestrator-service:
+        condition: service_healthy

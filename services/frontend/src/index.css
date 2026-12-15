@@ -1,0 +1,74 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --paper: #f3ecdf;
+  --ink: #1c1915;
+  --moss: #1f6b4a;
+  --clay: #8c3b28;
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: "Source Sans 3", "Segoe UI", sans-serif;
+  font-feature-settings: "tnum" 1;
+}
+
+::selection {
+  background: #c9e4d4;
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--moss);
+  outline-offset: 3px;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  transition: transform 160ms var(--ease-out), background-color 160ms var(--ease-out);
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button:not(:disabled):hover {
+    transform: scale(1.01);
+  }
+
+  button:not(:disabled):active {
+    transform: scale(0.98);
+  }
+
+  .trip-style-option:not(:has(:disabled)):hover {
+    border-color: #1f6b4a;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button {
+    transition: background-color 160ms ease;
+  }
+
+  button:hover,
+  button:active {
+    transform: none;
+  }
+
+  .trip-style-option {
+    transition: none;
+  }
+}

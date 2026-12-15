@@ -1,0 +1,12 @@
+# SmartTrip AI
+
+La fuente de verdad del sistema es el directorio `specs/`. Los microservicios validan entradas y salidas contra los JSON Schema en tiempo de ejecución.
+
+- Backend: Python 3.11, FastAPI, Pydantic v2 y HTTPX asíncrono.
+- Frontend: React, Vite, TypeScript y Tailwind. La interfaz va en español.
+- Si falta una API key o una API externa falla, responder con el fallback. No convertir ese fallo en un error 500.
+- Un plan con estado `approved` debe cumplir `total_cost <= max_budget_usd`.
+- No tocar el clúster ni los contenedores de `billetera-control` bajo ninguna circunstancia. Si se cae o da errores, no reiniciarlo, no inspeccionarlo para repararlo y no ejecutar comandos sobre él: solo informar el hecho. El clúster Kind de este proyecto se llama `smarttrip` y se opera solo con `--context kind-smarttrip`.
+- Las skills de `.cursor/skills` (impeccable, design-taste-frontend y las de Emil Kowalski) se aplican solo al frontend React en `services/frontend`. No las uses para cambiar microservicios ni manifiestos.
+- Animaciones del frontend: usar el paquete npm `motion` (`motion/react`). No existe un paquete npm `motion-sight` para React; respetar `prefers-reduced-motion`, curva ease-out y evitar `transition: all`.
+- No dejar implementaciones pendientes con comentarios `TODO`.

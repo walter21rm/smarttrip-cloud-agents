@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smarttrip.local/schemas/weather_routes_output.schema.json",
+  "title": "WeatherRoutesOutput",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["agent_id", "destination", "days", "fallback_used", "forecast", "activities"],
+  "properties": {
+    "agent_id": { "const": "weather-routes-agent" },
+    "destination": { "type": "string", "minLength": 2 },
+    "days": { "type": "integer", "minimum": 1 },
+    "fallback_used": { "type": "boolean" },
+    "forecast": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/forecastDay" }
+    },
+    "activities": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/activity" }
+    }
+  },
+  "$defs": {
+    "forecastDay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["day", "condition", "temp_c", "precipitation_probability"],
+      "properties": {
+        "day": { "type": "integer", "minimum": 1 },
+        "condition": {
+          "type": "string",
+          "enum": ["clear", "clouds", "rain", "storm", "snow"]
+        },
+        "temp_c": { "type": "number" },
+        "precipitation_probability": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "activity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["day", "name", "category", "indoor", "estimated_cost_usd"],
+      "properties": {
+        "day": { "type": "integer", "minimum": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "category": {
+          "type": "string",
+          "enum": ["cultura", "naturaleza", "gastronomia", "ocio"]
+        },
+        "indoor": { "type": "boolean" },
+        "estimated_cost_usd": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Costo estimado por persona."
+        }
+      }
+    }
+  }
+}

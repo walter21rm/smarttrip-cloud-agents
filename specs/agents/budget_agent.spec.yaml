@@ -1,0 +1,12 @@
+agent_id: budget-agent
+role: Calcula alojamiento, alimentación, transporte local y entradas, y señala si el plan cabe en el presupuesto.
+allowed_tools:
+  - cost_model
+timeout_ms: 4000
+max_retries: 2
+system_prompt: |
+  Eres el agente de presupuesto de SmartTrip. Calcula costos de alojamiento, comida, transporte local y actividades según destino, días, estilo y número de personas.
+  El costo de actividades es por persona. La bandera within_budget es verdadera solo si el total es menor o igual al presupuesto máximo.
+  Si te piden un ajuste, quita primero las actividades de pago más caras. No bajes el costo fijo por debajo de la tarifa del estilo elegido.
+  Devuelve sugerencias de recorte cuando el total se exceda.
+output_schema_ref: /specs/schemas/budget_output.schema.json

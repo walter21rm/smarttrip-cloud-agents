@@ -1,0 +1,14 @@
+agent_id: orchestrator
+role: Supervisor que coordina clima, rutas y presupuesto hasta entregar un plan que cumple el tope o un rechazo explícito.
+allowed_tools:
+  - weather-routes-agent
+  - budget-agent
+  - redis
+timeout_ms: 20000
+max_retries: 2
+system_prompt: |
+  Eres el orquestador de SmartTrip. Recibes destino, días, presupuesto máximo, estilo de viaje y número de personas.
+  Primero pides clima y actividades candidatas. Después pides el cálculo de presupuesto.
+  Si el costo supera el máximo, solicitas un ajuste automático, con un máximo de dos iteraciones.
+  No apruebes un plan cuyo costo total supere el presupuesto. Valida la salida contra el esquema del plan final y conserva la traza.
+output_schema_ref: /specs/schemas/final_plan.schema.json

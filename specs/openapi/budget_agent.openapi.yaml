@@ -1,0 +1,97 @@
+openapi: 3.1.0
+info:
+  title: SmartTrip Budget Agent API
+  version: 1.0.0
+  summary: Costos estimados y bandera de cumplimiento del presupuesto.
+servers:
+  - url: http://budget-agent:8002
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Estado del agente de presupuesto.
+      responses:
+        "200":
+          description: El servicio está disponible.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [status, service]
+                properties:
+                  status:
+                    const: ok
+                  service:
+                    const: budget-agent
+  /v1/budget:
+    post:
+      operationId: estimateBudget
+      summary: Calcula costos y, si la iteración lo pide, recorta actividades.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BudgetRequest"
+      responses:
+        "200":
+          description: Salida validada contra budget_output.schema.json.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/budget_output.schema.json
+        "422":
+          description: La solicitud no cumple el contrato de entrada.
+components:
+  schemas:
+    Activity:
+      type: object
+      additionalProperties: false
+      required: [day, name, category, indoor, estimated_cost_usd]
+      properties:
+        day:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+        category:
+          type: string
+          enum: [cultura, naturaleza, gastronomia, ocio]
+        indoor:
+          type: boolean
+        estimated_cost_usd:
+          type: number
+          minimum: 0
+    BudgetRequest:
+      type: object
+      additionalProperties: false
+      required: [destination, days, max_budget_usd, travel_style, travelers, activities, iteration]
+      properties:
+        destination:
+          type: string
+          minLength: 2
+        days:
+          type: integer
+          minimum: 1
+          maximum: 21
+        max_budget_usd:
+          type: number
+          minimum: 0
+        travel_style:
+          type: string
+          enum: [economico, equilibrado, confort]
+        travelers:
+          type: integer
+          minimum: 1
+          maximum: 12
+        activities:
+          type: array
+          items:
+            $ref: "#/components/schemas/Activity"
+        iteration:
+          type: integer
+          minimum: 0
+          maximum: 2
+          description: Cero evalúa sin recortes. Uno quita la actividad de pago más cara. Dos recorta hasta entrar en el presupuesto o agotar las actividades de pago.

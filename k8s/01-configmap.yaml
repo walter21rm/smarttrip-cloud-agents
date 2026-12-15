@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: smarttrip-config
+  namespace: smarttrip-cloud
+data:
+  LLM_PROVIDER: gemini
+  LLM_MODEL: gemini-2.0-flash
+  REDIS_URL: redis://redis:6379/0
+  WEATHER_AGENT_URL: http://weather-routes-agent:8001
+  BUDGET_AGENT_URL: http://budget-agent:8002
+  SPECS_DIR: /specs
